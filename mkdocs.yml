@@ -15,8 +15,10 @@ nav:
     - Recovering: snagrecover.md
     - Flashing: snagflash.md
     - Factory flashing: snagfactory.md
+    - Troubleshooting: troubleshooting.md
   - Developer guide:
     - Supporting new SoCs: developers/supporting_new_socs.md
+    - Android Sparse File format: developers/android-sparse-file.md
   - About:
     - Contributing: about/contributing.md
     - License: about/license.md
