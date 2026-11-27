@@ -90,6 +90,12 @@ Templates:
 		help="address of recovery USB device",
 		metavar="vid:pid|bus-port1.port2.[...]",
 	)
+	optional.add_argument(
+		"--openocd-socket",
+		help="OpenOCD TCL RPC server to connect to for JTAG-based recovery flows",
+		default="localhost:6666",
+		metavar="<host>:<port>",
+	)
 	utilargs = parser.add_argument_group("Utilities")
 	utilargs.add_argument(
 		"--list-socs", help="list supported socs", action="store_true"

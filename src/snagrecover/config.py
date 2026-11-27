@@ -138,7 +138,7 @@ def init_config(args: list):
 	if args.rom_usb is not None and args.usb_path is None:
 		args.usb_path = args.rom_usb
 
-	if soc_family != "am335x":
+	if soc_family not in ["am335x", "zynq7000"]:
 		if args.usb_path is None:
 			usb_ids = default_usb_ids[soc_family]
 			if isinstance(usb_ids, dict):

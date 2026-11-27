@@ -80,6 +80,8 @@ tested:
         family: stm32mp
   zynqmp:
         family: zynqmp
+  zynq7000:
+        family: zynq7000
   bcm2711:
         family: bcm
   bcm2712:

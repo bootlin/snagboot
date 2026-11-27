@@ -17,6 +17,7 @@
 # along with this program; if not, write to the Free Software
 # Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+import os
 import logging
 import usb.core
 
@@ -193,6 +194,10 @@ def check_fw_blob(fw_blob: bytes):
 
 
 def get_fw_path(fw_name: str) -> str:
+	return get_fw_prop(fw_name, "path")
+
+
+def get_fw_prop(fw_name: str, prop: str) -> str:
 	try:
 		fw = recovery_config["firmware"][fw_name]
 	except KeyError:
@@ -200,12 +205,12 @@ def get_fw_path(fw_name: str) -> str:
 			f"Could not find firmware {fw_name} in recovery_config, please check your recovery config"
 		)
 	try:
-		fw_path = fw["path"]
+		fw_prop = fw[prop]
 	except KeyError:
 		cli_error(
-			f"Could not find firmware {fw_name} path in recovery config, please check your recovery config"
+			f"Could not find firmware {fw_name} {prop} in recovery config, please check your recovery config"
 		)
-	return fw_path
+	return fw_prop
 
 
 def load_fw(fw_name: str, check_fw: bool = True) -> bytes:
@@ -220,6 +225,27 @@ def load_fw(fw_name: str, check_fw: bool = True) -> bytes:
 	return fw_blob
 
 
+def zynq7000_run(openocd, fw_name: str):
+	fw_path = get_fw_path(fw_name)
+	uboot_addr = get_fw_prop("u-boot", "load_addr")
+
+	if fw_name == "spl":
+		openocd.reset()
+		openocd.write_image(get_fw_path("spl"), 0)
+		openocd.run_until_u32_read(0, uboot_addr)
+	elif fw_name == "u-boot":
+		openocd.write_image(get_fw_path("u-boot"), uboot_addr)
+
+		if "fpga-image" in recovery_config["firmware"]:
+			run_firmware(openocd, "fpga-image")
+
+		openocd.resume()
+	else:
+		fpga_image_addr = get_fw_prop("fpga-image", "load_addr")
+		openocd.write_word(fpga_image_addr, os.path.getsize(fw_path).to_bytes(4, "big"))
+		openocd.write_image(get_fw_path("fpga-image"), fpga_image_addr + 4)
+
+
 def run_firmware(port, fw_name: str, subfw_name: str = ""):
 	"""
 	The "subfw_name" option allows selecting firmware
@@ -228,13 +254,19 @@ def run_firmware(port, fw_name: str, subfw_name: str = ""):
 	configs.
 	"""
 
-	fw_blob = load_fw(fw_name)
-
-	logger.info(f"Installing firmware {fw_name}")
+	logger.info(f"Running firmware {fw_name}")
 	if subfw_name != "":
 		logger.info(f"Subfirmware: {subfw_name}")
 
 	soc_family = recovery_config["soc_family"]
+
+	if soc_family == "zynq7000":
+		# For Zynq7000, OpenOCD loads the firmware contents itself
+		zynq7000_run(port, fw_name)
+		return
+
+	fw_blob = load_fw(fw_name)
+
 	if soc_family == "sama5":
 		from snagrecover.firmware.sama5_fw import sama5_run
 

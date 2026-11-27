@@ -415,6 +415,10 @@ def get_recovery(soc_family: str):
 		from snagrecover.recoveries.th1520 import main as th1520_recovery
 
 		return th1520_recovery
+	elif soc_family == "zynq7000":
+		from snagrecover.recoveries.zynq7000 import main as zynq7000_recovery
+
+		return zynq7000_recovery
 	else:
 		cli_error(f"unsupported board family {soc_family}")
 

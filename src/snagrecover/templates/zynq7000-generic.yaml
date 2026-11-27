@@ -1,0 +1,8 @@
+spl:
+  path: u-boot-spl.bin
+u-boot:
+  path: u-boot.img
+  load_addr: 0x3ffffc0
+fpga-image:
+  path: fpga-image.bin
+  load_addr: 0x3000000
