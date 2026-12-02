@@ -190,6 +190,18 @@ button (the USB button on the BeagleV-Ahead), connect the USB-C port to your
 host PC, then release the button. A "T-HEAD USB download gadget" device
 (`2345:7654`) should appear on your host system.
 
+### Xilinx Zynq7000
+
+Zynq7000 recovery is performed over JTAG, not USB. You will need a running
+OpenOCD server with access to your SoC's JTAG port.
+
+When calling snagrecover, the OpenOCD server socket may be specified using the
+`--openocd-socket` CLI argument:
+
+```bash
+snagrecover -s zynq7000 -f fw.yaml --openocd-socket=localhost:6666
+```
+
 ## Preparing recovery firmware
 
 Snagrecover requires firmware binaries to successfully recover the board. Each
@@ -524,6 +536,42 @@ extract the FSBL and PMUFW from the complete boot image.
 
 configuration:
  * path
+
+### For Xilinx Zynq7000 devices
+
+[example](https://github.com/bootlin/snagboot/blob/main/src/snagrecover/templates/zynq7000-generic.yaml)
+
+Zynq7000 platforms boot with U-Boot SPL in internal SRAM, then U-Boot proper in
+external RAM. Optionally, an FPGA bitstream image may be provided. Snagboot will
+write it to external RAM before U-Boot proper runs. This way, U-Boot proper can
+program the FPGA fabric after recovery if needed.
+
+The FPGA image will be laid out thusly in memory:
+
+  * [00000000] image size: u32 big endian
+  * [00000004] bitstream: binary blob
+
+The following images are required for all Zynq7000 SoCs:
+
+**spl:** U-Boot SPL. Booting from a preloaded image in RAM
+should be enabled.
+
+configuration:
+
+
+ * path
+
+**u-boot:** U-Boot proper.
+
+configuration:
+
+ * path
+ * load_addr: Address at which U-Boot SPL expects to find the U-Boot proper image
+
+**fpga-image:** (optional) FPGA bitstream image
+ * path
+ * load_addr: Address at which U-Boot proper expects to find the FPGA bistream.
+   Snagboot will first write the image size as a u32, then the image itself.
 
 ### For Intel Keembay devices
 
